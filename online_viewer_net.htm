@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0c14" />
+  <title>PLAYBYTE — Find your next game</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b0c14;
+      --surface: #131522;
+      --surface-light: #1b1e2f;
+      --text: #f4f5fb;
+      --muted: #989caf;
+      --purple: #9a6bff;
+      --cyan: #54e3ef;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 75% 0%, rgba(103, 68, 189, 0.18), transparent 32rem),
+        var(--background);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 12, 20, 0.72);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(16px);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      color: #11121b;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      font-size: 1.1rem;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .main-nav a:hover,
+    .main-nav a:focus-visible {
+      color: var(--text);
+    }
+
+    .header-action {
+      border: 1px solid rgba(154, 107, 255, 0.45);
+      background: rgba(154, 107, 255, 0.12);
+      color: #d4c1ff;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .header-action:hover {
+      background: rgba(154, 107, 255, 0.22);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 62px 0 42px;
+    }
+
+    .hero-panel {
+      min-height: 340px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: clamp(28px, 6vw, 64px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 80% 46%, rgba(84, 227, 239, 0.2), transparent 19rem),
+        radial-gradient(circle at 76% 54%, rgba(154, 107, 255, 0.35), transparent 24rem),
+        linear-gradient(115deg, #171827 10%, #171529 58%, #222047);
+    }
+
+    .hero-panel::after {
+      content: "✦";
+      position: absolute;
+      right: 11%;
+      top: 50%;
+      transform: translateY(-50%) rotate(-12deg);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: clamp(130px, 22vw, 250px);
+      filter: drop-shadow(0 0 35px rgba(84, 227, 239, 0.48));
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    h1 {
+      margin: 16px 0 14px;
+      font-size: clamp(2.4rem, 6vw, 4.6rem);
+      line-height: 0.99;
+      letter-spacing: -0.065em;
+    }
+
+    .hero-copy p {
+      max-width: 430px;
+      margin: 0;
+      color: #c2c3d1;
+      line-height: 1.65;
+    }
+
+    .hero-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+      padding: 13px 19px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(100deg, var(--purple), #704de5);
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 8px 28px rgba(127, 82, 235, 0.25);
+    }
+
+    .hero-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(127, 82, 235, 0.38);
+    }
+
+    /* Game section */
+    .games-section {
+      padding: 22px 0 76px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+      margin: 0 0 7px;
+      font-size: clamp(1.6rem, 4vw, 2.15rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .game-count {
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-button {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      transition: 160ms ease;
+    }
+
+    .filter-button:hover,
+    .filter-button.active {
+      border-color: rgba(154, 107, 255, 0.6);
+      background: rgba(154, 107, 255, 0.16);
+      color: #e3d8ff;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 0 1 250px;
+    }
+
+    .search-wrap span {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(154, 107, 255, 0.14);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(154, 107, 255, 0.42);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .game-art {
+      min-height: 180px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .game-art::before,
+    .game-art::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+    }
+
+    .game-art::before {
+      width: 180px;
+      height: 180px;
+      right: -28px;
+      top: -70px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .game-art::after {
+      width: 130px;
+      height: 130px;
+      left: -44px;
+      bottom: -72px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .art-emoji {
+      position: relative;
+      z-index: 1;
+      font-size: 5rem;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+      transition: transform 180ms ease;
+    }
+
+    .game-card:hover .art-emoji {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .art-racer { background: linear-gradient(135deg, #193f60, #5b35a8 75%, #d84f9a); }
+    .art-puzzle { background: linear-gradient(135deg, #1e6e68, #3376a8 65%, #7453c7); }
+    .art-quest { background: linear-gradient(135deg, #773d69, #bd5b61 58%, #f1a85d); }
+    .art-space { background: linear-gradient(135deg, #17265e, #5b43bd 58%, #bc4dae); }
+    .art-farm { background: linear-gradient(135deg, #236044, #59a873 58%, #dfba69); }
+    .art-fight { background: linear-gradient(135deg, #6c2639, #b34450 58%, #ed9852); }
+
+    .game-badge {
+      position: absolute;
+      z-index: 2;
+      top: 13px;
+      left: 13px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(11, 12, 20, 0.58);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .favorite-button {
+      position: absolute;
+      z-index: 2;
+      top: 10px;
+      right: 10px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      background: rgba(11, 12, 20, 0.55);
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .favorite-button.is-favorite {
+      color: #ff7293;
+    }
+
+    .game-info {
+      padding: 17px;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-title-row h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .rating {
+      color: #ffd36e;
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+
+    .game-description {
+      min-height: 42px;
+      margin: 10px 0 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .players {
+      color: #b6b8c7;
+      font-size: 0.78rem;
+    }
+
+    .play-button {
+      padding: 9px 14px;
+      border: 1px solid rgba(84, 227, 239, 0.26);
+      border-radius: 10px;
+      background: rgba(84, 227, 239, 0.1);
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .play-button:hover {
+      background: rgba(84, 227, 239, 0.2);
+    }
+
+    .empty-state {
+      display: none;
+      padding: 48px 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 5, 10, 0.76);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(460px, 100%);
+      position: relative;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: #171927;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface-light);
+      color: var(--text);
+      font-size: 1.2rem;
+    }
+
+    .modal-icon {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      place-items: center;
+      margin-bottom: 17px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(84, 227, 239, 0.22), rgba(154, 107, 255, 0.3));
+      font-size: 2rem;
+    }
+
+    .modal h2 {
+      margin: 0 42px 9px 0;
+      font-size: 1.6rem;
+    }
+
+    .modal p {
+      color: #b8bac9;
+      line-height: 1.65;
+    }
+
+    .modal-note {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(154, 107, 255, 0.1);
+      color: #d4c1ff;
+      font-size: 0.85rem;
+    }
+
+    .site-footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .main-nav {
+        gap: 15px;
+      }
+
+      .hero-panel::after {
+        right: 5%;
+        opacity: 0.65;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: min(100% - 28px, 1160px);
+      }
+
+      .header-inner {
+        min-height: 66px;
+      }
+
+      .main-nav {
+        display: none;
+      }
+
+      .header-action {
+        padding: 9px 11px;
+        font-size: 0.82rem;
+      }
+
+      .hero {
+        padding-top: 28px;
+      }
+
+      .hero-panel {
+        min-height: 370px;
+        align-items: flex-end;
+        padding: 28px 24px;
+      }
+
+      .hero-panel::after {
+        top: 22%;
+        right: 9%;
+        font-size: 140px;
+      }
+
+      .hero-copy {
+        max-width: 100%;
+      }
+
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column-reverse;
+      }
+
+      .search-wrap {
+        flex-basis: auto;
+      }
+
+      .game-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .game-art {
+        min-height: 190px;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="Playbyte home">
+        <span class="brand-mark" aria-hidden="true">▶</span>
+        PLAYBYTE
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#games">Discover</a>
+        <a href="#games" data-filter-link="Puzzle">Puzzle</a>
+        <a href="#games" data-filter-link="Adventure">Adventure</a>
+      </nav>
+
+      <a class="header-action" href="#games">Browse games <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Your next favorite game</span>
+          <h1 id="hero-title">Press play.<br />Find your fun.</h1>
+          <p>
+            Discover a hand-picked collection of colorful adventures, clever puzzles,
+            and quick games made for your next break.
+          </p>
+          <a class="hero-button" href="#games">Explore the games <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="games-section container" id="games" aria-labelledby="games-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="games-title">Games to play</h2>
+          <p>Pick a game and jump into the fun.</p>
+        </div>
+        <span class="game-count" id="gameCount" aria-live="polite">6 games</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter games by genre">
+          <button class="filter-button active" type="button" data-filter="All">All games</button>
+          <button class="filter-button" type="button" data-filter="Arcade">Arcade</button>
+          <button class="filter-button" type="button" data-filter="Puzzle">Puzzle</button>
+          <button class="filter-button" type="button" data-filter="Adventure">Adventure</button>
+          <button class="filter-button" type="button" data-filter="Casual">Casual</button>
+        </div>
+
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input
+            class="search-input"
+            id="gameSearch"
+            type="search"
+            placeholder="Search games..."
+            aria-label="Search games"
+          />
+        </label>
+      </div>
+
+      <div class="game-grid" id="gameGrid">
+        <article class="game-card" data-title="Neon Drift" data-genre="Arcade" data-description="Race through a glowing city, dodge the traffic, and chase your best score.">
+          <div class="game-art art-racer">
+            <span class="game-badge">TRENDING</span>
+            <span class="art-emoji" aria-hidden="true">🏎️</span>
+            <button class="favorite-button" type="button" aria-label="Add Neon Drift to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Neon Drift</h3>
+              <span class="rating">★ 4.9</span>
+            </div>
+            <p class="game-description">Race through a glowing city and chase your best score.</p>
+            <div class="card-footer">
+              <span class="players">⚡ Arcade · 1 player</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-title="Mind Garden" data-genre="Puzzle" data-description="Grow a peaceful garden by solving satisfying logic puzzles.">
+          <div class="game-art art-puzzle">
+            <span class="game-badge">RELAXING</span>
+            <span class="art-emoji" aria-hidden="true">🪴</span>
+            <button class="favorite-button" type="button" aria-label="Add Mind Garden to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Mind Garden</h3>
+              <span class="rating">★ 4.8</span>
+            </div>
+            <p class="game-description">Solve clever puzzles and grow a garden of your own.</p>
+            <div class="card-footer">
+              <span class="players">🧩 Puzzle · Solo</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-title="Skybound Quest" data-genre="Adventure" data-description="Explore mysterious islands, meet new characters, and find hidden treasure.">
+          <div class="game-art art-quest">
+            <span class="game-badge">NEW</span>
+            <span class="art-emoji" aria-hidden="true">🗺️</span>
+            <button class="favorite-button" type="button" aria-label="Add Skybound Quest to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Skybound Quest</h3>
+              <span class="rating">★ 4.7</span>
+            </div>
+            <p class="game-description">Explore floating islands and uncover a world of secrets.</p>
+            <div class="card-footer">
+              <span class="players">🌍 Adventure · Solo</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-title="Cosmic Pop" data-genre="Puzzle" data-description="Match colorful cosmic bubbles in this fast, satisfying puzzle game.">
+          <div class="game-art art-space">
+            <span class="game-badge">QUICK PLAY</span>
+            <span class="art-emoji" aria-hidden="true">🪐</span>
+            <button class="favorite-button" type="button" aria-label="Add Cosmic Pop to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Cosmic Pop</h3>
+              <span class="rating">★ 4.6</span>
+            </div>
+            <p class="game-description">Match cosmic bubbles and clear the board before time runs out.</p>
+            <div class="card-footer">
+              <span class="players">✨ Puzzle · 1 player</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-title="Little Farm Days" data-genre="Casual" data-description="Plant crops, care for animals, and build a cozy little farm.">
+          <div class="game-art art-farm">
+            <span class="game-badge">COZY PICK</span>
+            <span class="art-emoji" aria-hidden="true">🐥</span>
+            <button class="favorite-button" type="button" aria-label="Add Little Farm Days to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Little Farm Days</h3>
+              <span class="rating">★ 4.9</span>
+            </div>
+            <p class="game-description">Plant, harvest, and make a cheerful home for your animals.</p>
+            <div class="card-footer">
+              <span class="players">🌱 Casual · Solo</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-title="Pixel Brawl" data-genre="Arcade" data-description="Take on a series of colorful opponents in a punchy retro-style challenge.">
+          <div class="game-art art-fight">
+            <span class="game-badge">PLAYER FAVORITE</span>
+            <span class="art-emoji" aria-hidden="true">🥊</span>
+            <button class="favorite-button" type="button" aria-label="Add Pixel Brawl to favorites" aria-pressed="false">♡</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row">
+              <h3>Pixel Brawl</h3>
+              <span class="rating">★ 4.5</span>
+            </div>
+            <p class="game-description">Jump into a colorful retro challenge and take on the arena.</p>
+            <div class="card-footer">
+              <span class="players">🥊 Arcade · 1–2 players</span>
+              <button class="play-button" type="button">Play now</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        No games found. Try another search or choose a different genre.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2025 PLAYBYTE</span>
+      <span>Good games. Great breaks.</span>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="gameModal" role="presentation">
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      aria-describedby="modalDescription"
+    >
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close dialog">×</button>
+      <div class="modal-icon" id="modalIcon" aria-hidden="true">🎮</div>
+      <h2 id="modalTitle">Game title</h2>
+      <p id="modalDescription"></p>
+      <div class="modal-note">
+        This is a front-end catalog template. Connect each Play button to your game page or game engine to launch a playable game.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const gameCards = [...document.querySelectorAll(".game-card")];
+    const filterButtons = [...document.querySelectorAll(".filter-button")];
+    const searchInput = document.getElementById("gameSearch");
+    const gameCount = document.getElementById("gameCount");
+    const emptyState = document.getElementById("emptyState");
+    const modal = document.getElementById("gameModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDescription = document.getElementById("modalDescription");
+    const modalIcon = document.getElementById("modalIcon");
+    const modalClose = document.getElementById("modalClose");
+
+    let activeFilter = "All";
+    let lastFocusedElement = null;
+
+    function updateGames() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      gameCards.forEach((card) => {
+        const title = card.dataset.title.toLowerCase();
+        const genre = card.dataset.genre;
+        const description = card.dataset.description.toLowerCase();
+        const matchesFilter = activeFilter === "All" || genre === activeFilter;
+        const matchesSearch =
+          title.includes(searchTerm) || description.includes(searchTerm);
+
+        const isVisible = matchesFilter && matchesSearch;
+        card.hidden = !isVisible;
+
+        if (isVisible) visibleCount++;
+      });
+
+      gameCount.textContent = `${visibleCount} ${visibleCount === 1 ? "game" : "games"}`;
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+
+        filterButtons.forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+
+        updateGames();
+      });
+    });
+
+    document.querySelectorAll("[data-filter-link]").forEach((link) => {
+      link.addEventListener("click", () => {
+        const genre = link.dataset.filterLink;
+        const matchingButton = filterButtons.find((button) => button.dataset.filter === genre);
+
+        if (matchingButton) matchingButton.click();
+      });
+    });
+
+    searchInput.addEventListener("input", updateGames);
+
+    document.querySelectorAll(".favorite-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const isFavorite = button.getAttribute("aria-pressed") === "true";
+        button.setAttribute("aria-pressed", String(!isFavorite));
+        button.classList.toggle("is-favorite", !isFavorite);
+        button.textContent = isFavorite ? "♡" : "♥";
+        button.setAttribute(
+          "aria-label",
+          `${isFavorite ? "Add" : "Remove"} ${button.closest(".game-card").dataset.title} ${isFavorite ? "to" : "from"} favorites`
+        );
+      });
+    });
+
+    function openGameModal(card) {
+      const emoji = card.querySelector(".art-emoji").textContent;
+      lastFocusedElement = document.activeElement;
+
+      modalTitle.textContent = card.dataset.title;
+      modalDescription.textContent = card.dataset.description;
+      modalIcon.textContent = emoji;
+      modal.classList.add("is-open");
+      modalClose.focus();
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeGameModal() {
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    document.querySelectorAll(".play-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        openGameModal(button.closest(".game-card"));
+      });
+    });
+
+    modalClose.addEventListener("click", closeGameModal);
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeGameModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) {
+        closeGameModal();
+      }
+    });
+
+    updateGames();
+  </script>
+</body>
+</html>
